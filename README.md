@@ -1,42 +1,54 @@
-# 📚 Caffè Letterario - Gestionale Web (Java EE)
+# Caffè Letterario
 
-Applicazione web per la gestione di un locale che unisce ristorazione e lettura. Il sistema permette la gestione del menu, dei libri, delle recensioni e delle prenotazioni.
+Applicazione web gestionale sviluppata per un progetto universitario in Java EE (Servlet, JSP e JSTL) con database relazionale MySQL e deploy su Apache Tomcat.
 
----
+Il sistema gestisce sia l'area pubblica del locale (consultazione menu, catalogo libri, recensioni e prenotazione tavoli) sia l'area amministrazione protetta da login a ruoli tramite `HttpSession` (gestione catalogo, prestiti, categorie, piatti, prenotazioni e utenti).
 
-## 🛠️ 1. Requisiti Hardware e Software
-* **Java Development Kit (JDK):** Versione 11 o 17.
-* **Web Server:** Apache Tomcat 9.0.x (si consiglia la 9 per massima compatibilità con javax.servlet).
-* **Database:** Docker Desktop installato.
-* **IDE:** IntelliJ IDEA (con plugin Smart Tomcat) o Eclipse.
+## Stack e architettura
 
----
+- **Architettura:** MVC con separazione tra Servlet (`controller`), classi di dominio (`model`), accesso ai dati con pattern DAO (`dao`) e viste JSP/JSTL (`web`).
+- **Tecnologie:** Java (JDK 11/17), Java EE (`javax.servlet`, JSP, JSTL 1.2), JDBC, MySQL 8, Apache Tomcat 9, Docker (per il database locale).
 
-## 📦 2. Librerie Necessarie (Dependencies)
-Per il corretto funzionamento, il progetto richiede i seguenti file `.jar`. Se non sono presenti nella cartella `web/WEB-INF/lib`, vanno scaricati e aggiunti manualmente:
+## Struttura del repository
 
-1.  **MySQL Connector/J (8.0.33):** Necessario per la connessione tra Java e il database MySQL.
-    * [Download Connector/J](https://dev.mysql.com/downloads/connector/j/)
-2.  **JSTL (JavaServer Pages Standard Tag Library 1.2):** Necessaria per i tag `<c:forEach>`, `<c:if>`, ecc. nelle pagine JSP.
-    * File richiesti: `jstl-1.2.jar` e `standard.jar`.
-3.  **Servlet API:** Inclusa solitamente in Tomcat, ma necessaria per la compilazione.
+```text
+src/java/com/davide/
+  connection/   Gestione connessione JDBC (DBConnection)
+  controller/   Servlet HTTP per area clienti e amministrazione
+  dao/          Classi DAO per query parametrizzate su MySQL
+  model/        Entità del dominio (Libro, Autore, Prestito, Prenotazione, Cibo, Utente, Ruolo)
+web/            Pagine JSP, componenti condivisi (navbar/footer) e risorse statiche
+build.xml       Configurazione build Ant
+```
 
-**Come aggiungerle su IntelliJ:**
-1. Vai in `File` > `Project Structure` > `Modules`.
-2. Seleziona la scheda `Dependencies`.
-3. Clicca sul tasto `+` > `JARs or Directories` e seleziona i file scaricati.
-4. Assicurati che siano incluse nel deployment di Tomcat.
+## Avvio in locale
 
----
+### 1. Requisiti
 
-## 🐳 3. Configurazione Database (Docker)
-Il database è isolato in un container Docker per evitare conflitti di installazione locale.
+- JDK 11 o 17
+- Apache Tomcat 9.0.x (compatibile con `javax.servlet`)
+- MySQL 8 (anche tramite Docker)
+- Librerie in `web/WEB-INF/lib`: `mysql-connector-j` (8.0.x) e `jstl-1.2`
 
-**Comando per avviare il database:**
+### 2. Database MySQL con Docker
+
 ```bash
 docker run --name mysql-caffe \
-  -e MYSQL_ROOT_PASSWORD=Poldo123@ \
+  -e MYSQL_ROOT_PASSWORD=<root-password> \
   -e MYSQL_DATABASE=caffe_letterario \
-  -e MYSQL_USER=ecampus \
-  -e MYSQL_PASSWORD=Poldo123@ \
+  -e MYSQL_USER=caffe_user \
+  -e MYSQL_PASSWORD=<db-password> \
   -p 3306:3306 -d mysql:8.0
+```
+
+### 3. Configurazione credenziali
+
+`DBConnection` legge i parametri di connessione dalle variabili d'ambiente dell'istanza Tomcat:
+
+- `DB_URL` (opzionale, default: `jdbc:mysql://localhost:3306/caffe_letterario?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC`)
+- `DB_USER` (opzionale, default: `caffe_user`)
+- `DB_PASSWORD` (obbligatoria)
+
+### 4. Deploy
+
+Importare il progetto in IntelliJ IDEA (con Smart Tomcat) o Eclipse, configurare le variabili d'ambiente nella run configuration di Tomcat 9 e avviare il server.

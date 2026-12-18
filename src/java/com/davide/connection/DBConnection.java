@@ -1,39 +1,35 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.davide.connection;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-/**
- *
- * @author david
- */
 public class DBConnection {
 
-    private static final String DB_URL = "jdbc:mysql://localhost:3306/caffe_letterario?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
-    private static final String DB_USER = "ecampus";
-    private static final String DB_PASSWORD = "Poldo123@";
+    private static final String DEFAULT_URL =
+            "jdbc:mysql://localhost:3306/caffe_letterario?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
+    private static final String DEFAULT_USER = "caffe_user";
 
     public static Connection getConnection() throws SQLException {
+        String dbUrl = envOrDefault("DB_URL", DEFAULT_URL);
+        String dbUser = envOrDefault("DB_USER", DEFAULT_USER);
+        String dbPassword = System.getenv("DB_PASSWORD");
+
+        if (dbPassword == null || dbPassword.isBlank()) {
+            throw new SQLException("Variabile d'ambiente DB_PASSWORD non configurata.");
+        }
 
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
         } catch (ClassNotFoundException e) {
-            System.err.println("Driver MySQL non trovato! Verifica di aver messo il JAR in Tomcat/lib");
-            e.printStackTrace();
+            throw new SQLException("Driver JDBC MySQL non trovato nel classpath di Tomcat.", e);
         }
 
-        Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-        return conn;
-
+        return DriverManager.getConnection(dbUrl, dbUser, dbPassword);
     }
 
-    public void closeConnection() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    private static String envOrDefault(String key, String fallback) {
+        String value = System.getenv(key);
+        return (value != null && !value.isBlank()) ? value : fallback;
     }
-
 }
